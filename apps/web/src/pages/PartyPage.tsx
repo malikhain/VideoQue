@@ -450,21 +450,6 @@ export default function PartyPage() {
               </ol>
             )}
 
-            {!canShare ? (
-              <div className="mt-3 flex items-start gap-3 rounded-xl border border-line bg-transparent p-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-haze">
-                  <QrIcon className="h-4 w-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-haze">Phone requests are off</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-haze/80">
-                    Add your Supabase URL and anon key to the app settings to show the QR code.
-                    The steps are in the README.
-                  </p>
-                </div>
-              </div>
-            ) : null}
-
             {canShare ? (
               <button
                 onClick={() => setQrOpen(true)}
