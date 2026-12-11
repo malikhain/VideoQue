@@ -21,8 +21,17 @@ export default function HostPlayer({
   onFindSong
 }: HostPlayerProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const iframeRef = useYouTubeEnded(videoId, () => onEnded?.());
+  const [failed, setFailed] = useState(false);
+  const iframeRef = useYouTubeEnded(
+    videoId,
+    () => onEnded?.(),
+    () => setFailed(true)
+  );
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [videoId]);
 
   useEffect(() => {
     const onChange = () => {
@@ -60,15 +69,43 @@ export default function HostPlayer({
         aria-label={videoTitle ? `Now playing: ${videoTitle}` : 'Karaoke player'}
       >
         {videoId ? (
-          <iframe
-            key={videoId}
-            ref={iframeRef}
-            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1&playsinline=1`}
-            title={videoTitle ? `VideoQue player: ${videoTitle}` : 'VideoQue player'}
-            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full"
-          />
+          <>
+            <iframe
+              key={videoId}
+              ref={iframeRef}
+              src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1&playsinline=1`}
+              title={videoTitle ? `VideoQue player: ${videoTitle}` : 'VideoQue player'}
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full"
+            />
+            {failed ? (
+              <div className="absolute inset-0 grid place-items-center bg-ink px-6 text-center">
+                <div className="max-w-sm">
+                  <p className="font-display text-xl font-semibold">This song cannot play here</p>
+                  <p className="mt-2 text-sm text-haze">
+                    YouTube blocks this video for other websites. Open it on YouTube, or play the next
+                    song.
+                  </p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <a
+                      href={`https://www.youtube.com/watch?v=${videoId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost"
+                    >
+                      Open on YouTube
+                    </a>
+                    {onEnded ? (
+                      <button onClick={onEnded} className="btn-gold">
+                        Next song
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </>
         ) : (
           <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_20%,rgba(0,85,255,0.22),transparent_65%)] px-6 text-center">
             <div className="flex max-w-sm flex-col items-center">

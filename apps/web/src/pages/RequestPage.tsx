@@ -94,11 +94,14 @@ export default function RequestPage({ sessionId }: { sessionId: string }) {
     setNotice(null);
     try {
       const found = await searchVideos(query.trim());
-      const playable = await findPlayableVideos(found.map((video) => video.videoId));
+      const { playable } = await findPlayableVideos(found.map((video) => video.videoId));
       const good = found.filter((video) => playable.has(video.videoId));
       setResults(good);
       if (good.length === 0) {
-        setNotice({ kind: 'bad', text: 'No song that can play here. Try another search.' });
+        setNotice({
+          kind: 'bad',
+          text: 'YouTube blocks these songs from playing inside the app. Try another version.'
+        });
       }
     } catch (err) {
       setNotice({

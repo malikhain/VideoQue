@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueue } from '../hooks/useQueue';
 import { useYouTubeEnded } from '../hooks/useYouTubeEnded';
 import Logo from '../components/Logo';
@@ -7,7 +7,12 @@ import { formatDuration } from '../lib/youtube';
 
 export default function PlayerWindow() {
   const { current, upNext, next } = useQueue();
-  const iframeRef = useYouTubeEnded(current?.videoId ?? null, next);
+  const [failed, setFailed] = useState(false);
+  const iframeRef = useYouTubeEnded(current?.videoId ?? null, next, () => setFailed(true));
+
+  useEffect(() => {
+    setFailed(false);
+  }, [current?.videoId]);
 
   // Tell the queue page that the video plays here, not there.
   // The time is refreshed often, so an old value is ignored.
@@ -47,15 +52,41 @@ export default function PlayerWindow() {
       </div>
       <div className="relative flex-1">
         {current ? (
-          <iframe
-            key={current.videoId}
-            ref={iframeRef}
-            src={`https://www.youtube.com/embed/${current.videoId}?autoplay=1&rel=0&enablejsapi=1&playsinline=1`}
-            title={current.title ? `VideoQue player: ${current.title}` : 'VideoQue player'}
-            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full"
-          />
+          <>
+            <iframe
+              key={current.videoId}
+              ref={iframeRef}
+              src={`https://www.youtube.com/embed/${current.videoId}?autoplay=1&rel=0&enablejsapi=1&playsinline=1`}
+              title={current.title ? `VideoQue player: ${current.title}` : 'VideoQue player'}
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full"
+            />
+            {failed ? (
+              <div className="absolute inset-0 grid place-items-center bg-ink px-6 text-center">
+                <div className="max-w-sm">
+                  <p className="font-display text-xl font-semibold">This song cannot play here</p>
+                  <p className="mt-2 text-sm text-haze">
+                    YouTube blocks this video for other websites. Open it on YouTube, or play the next
+                    song.
+                  </p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <a
+                      href={`https://www.youtube.com/watch?v=${current.videoId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost"
+                    >
+                      Open on YouTube
+                    </a>
+                    <button onClick={next} className="btn-gold">
+                      Next song
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </>
         ) : (
           <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-haze">
             Add a song in the queue window.

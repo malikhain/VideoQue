@@ -41,6 +41,8 @@ The first song in the queue plays in the player. The list under it is **Up next*
 - **Fullscreen** fills the screen. **Pop out** moves the player to a second window, so you can drag it to the projector.
 - Keep one window with sound. Do not play the popout and the main page at the same time.
 
+Some karaoke videos play on YouTube but not inside other websites. YouTube blocks them, even when its own search says they can be embedded. The app checks each result and keeps the songs that play here. The blocked ones are listed under **Plays on YouTube only**, with a link. If a blocked song reaches the player, the player says so and offers **Next song**.
+
 ## Phone requests (QR code)
 
 Friends scan a QR code and add songs from their phone. This is optional and off until you set it up. When it is off, the app shows no QR button and runs fully on this computer.

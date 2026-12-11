@@ -35,6 +35,7 @@ export default function PartyPage() {
   const { songs, current, upNext, add, remove, moveTo, moveBy, next, clear } = useQueue();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<VideoResult[]>([]);
+  const [blocked, setBlocked] = useState<VideoResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
@@ -89,12 +90,18 @@ export default function PartyPage() {
     setError('');
     try {
       const found = await searchVideos(query.trim());
-      // Keep only the songs that really play in the app.
-      const playable = await findPlayableVideos(found.map((video) => video.videoId));
+      // Sort the songs that really play in the app from the ones YouTube blocks.
+      const { playable, blocked: blockedIds } = await findPlayableVideos(
+        found.map((video) => video.videoId)
+      );
       const good = found.filter((video) => playable.has(video.videoId));
+      const bad = found.filter((video) => blockedIds.has(video.videoId));
       setResults(good);
+      setBlocked(bad);
       if (found.length === 0) setError('No songs found.');
-      else if (good.length === 0) setError('No song that can play here. Try another search.');
+      else if (good.length === 0) {
+        setError('YouTube blocks these songs from playing inside other apps. Open one on YouTube, or try another version.');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Search failed.');
     } finally {
@@ -126,6 +133,7 @@ export default function PartyPage() {
     setError('');
     // Take the song out of the results, so the same song is not picked twice.
     setResults((prev) => prev.filter((item) => item.videoId !== video.videoId));
+    setBlocked((prev) => prev.filter((item) => item.videoId !== video.videoId));
     showToast(added ? `Added "${video.title}"` : 'That song is already in the queue.', added ? 'ok' : 'bad');
   };
 
@@ -314,6 +322,35 @@ export default function PartyPage() {
                   </li>
                 ))}
               </ul>
+            ) : null}
+
+            {blocked.length > 0 ? (
+              <div className="mt-3 rounded-xl border border-line/70 bg-ink/40 p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-haze">
+                  Plays on YouTube only
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {blocked.slice(0, 4).map((video) => (
+                    <li key={video.videoId} className="flex items-center gap-2">
+                      <img
+                        src={video.thumbnail}
+                        alt=""
+                        loading="lazy"
+                        className="h-8 w-12 shrink-0 rounded object-cover opacity-80"
+                      />
+                      <p className="min-w-0 flex-1 truncate text-xs text-haze">{video.title}</p>
+                      <a
+                        href={`https://www.youtube.com/watch?v=${video.videoId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 text-[11px] font-semibold text-cyan underline"
+                      >
+                        Open
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
 
             {!searching && results.length === 0 && query && !error ? (

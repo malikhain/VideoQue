@@ -1,14 +1,21 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Calls onEnded when the video in the iframe finishes.
+ * Calls onEnded when the video in the iframe finishes, and onError when the
+ * video cannot play here (for example when YouTube blocks it for other sites).
  * The iframe must have `enablejsapi=1` in its src.
  * This uses YouTube's message channel, so the player library is not needed.
  */
-export function useYouTubeEnded(videoId: string | null, onEnded: () => void) {
+export function useYouTubeEnded(
+  videoId: string | null,
+  onEnded: () => void,
+  onError?: (code: number) => void
+) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const onEndedRef = useRef(onEnded);
   onEndedRef.current = onEnded;
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
 
   useEffect(() => {
     if (!videoId) return;
@@ -39,6 +46,10 @@ export function useYouTubeEnded(videoId: string | null, onEnded: () => void) {
         info?: number | string | { playerState?: number };
       };
       if (!payload) return;
+      if (payload.event === 'onError') {
+        onErrorRef.current?.(Number(payload.info));
+        return;
+      }
       const info = payload.info;
       // Player state 0 means the video ended.
       const state =

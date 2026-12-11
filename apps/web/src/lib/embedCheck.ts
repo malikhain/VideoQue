@@ -1,17 +1,22 @@
 // YouTube search says a video can be embedded, but some videos still refuse to
-// play here. This loads each video in a hidden player and keeps the ones that
-// really play.
+// play here. This loads each video in a hidden player and sorts the ones that
+// really play from the ones that YouTube blocks for other sites.
 
 const ERROR_CODES = [2, 5, 100, 101, 150];
 const TIMEOUT_MS = 8000;
 
+export interface PlayableResult {
+  playable: Set<string>;
+  blocked: Set<string>;
+}
+
 /**
- * Returns the ids of the videos that load in an embed.
+ * Sorts the ids into videos that load in an embed and videos that do not.
  */
-export function findPlayableVideos(videoIds: string[]): Promise<Set<string>> {
+export function findPlayableVideos(videoIds: string[]): Promise<PlayableResult> {
   return new Promise((resolve) => {
     if (videoIds.length === 0) {
-      resolve(new Set());
+      resolve({ playable: new Set(), blocked: new Set() });
       return;
     }
 
@@ -53,7 +58,7 @@ export function findPlayableVideos(videoIds: string[]): Promise<Set<string>> {
 
     videoIds.forEach((videoId) => {
       const frame = document.createElement('iframe');
-      frame.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=0&mute=1&controls=0&rel=0&playsinline=1`;
+      frame.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=0&mute=1&controls=0&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`;
       frame.allow = 'autoplay';
       frame.style.cssText = 'width:1px;height:1px;border:0';
       box.appendChild(frame);
@@ -74,10 +79,13 @@ export function findPlayableVideos(videoIds: string[]): Promise<Set<string>> {
       window.removeEventListener('message', onMessage);
       box.remove();
       const good = new Set<string>();
-      playable.forEach((id) => {
-        if (!failed.has(id)) good.add(id);
+      const bad = new Set<string>();
+      videoIds.forEach((id) => {
+        if (failed.has(id)) bad.add(id);
+        else if (playable.has(id)) good.add(id);
+        else bad.add(id);
       });
-      resolve(good);
+      resolve({ playable: good, blocked: bad });
     }, TIMEOUT_MS);
   });
 }
