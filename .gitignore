@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# Local launcher output
+VideoQue.app/
+Videoke.app/
+
+*.tsbuildinfo
+
+# Logs and macOS files
+*.log
+firepit-log.txt
+.DS_Store
+.firebase/

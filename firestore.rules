@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // DEV MODE: Open rules for local emulator testing (auth disabled).
+    // IMPORTANT: Replace with secure rules before production deploy.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
