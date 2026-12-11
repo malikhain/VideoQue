@@ -1,13 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useYouTubeEnded } from '../hooks/useYouTubeEnded';
+import Logo from './Logo';
+import { ExpandIcon, PlayIcon, PopOutIcon } from './icons';
 
 interface HostPlayerProps {
   videoId: string | null;
+  videoTitle?: string;
+  loading: boolean;
   onPopOut?: () => void;
   onEnded?: () => void;
+  onFindSong?: () => void;
 }
 
-export default function HostPlayer({ videoId, onPopOut, onEnded }: HostPlayerProps) {
+export default function HostPlayer({
+  videoId,
+  videoTitle,
+  loading,
+  onPopOut,
+  onEnded,
+  onFindSong
+}: HostPlayerProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const iframeRef = useYouTubeEnded(videoId, () => onEnded?.());
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -15,13 +27,15 @@ export default function HostPlayer({ videoId, onPopOut, onEnded }: HostPlayerPro
   useEffect(() => {
     const onChange = () => {
       const doc = document as Document & { webkitFullscreenElement?: Element | null };
-      setIsFullscreen(doc.fullscreenElement === wrapRef.current || doc.webkitFullscreenElement === wrapRef.current);
+      setIsFullscreen(
+        doc.fullscreenElement === wrapRef.current || doc.webkitFullscreenElement === wrapRef.current
+      );
     };
     document.addEventListener('fullscreenchange', onChange);
-    (document as any).addEventListener('webkitfullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
     return () => {
       document.removeEventListener('fullscreenchange', onChange);
-      (document as any).removeEventListener('webkitfullscreenchange', onChange);
+      document.removeEventListener('webkitfullscreenchange', onChange);
     };
   }, []);
 
@@ -39,57 +53,74 @@ export default function HostPlayer({ videoId, onPopOut, onEnded }: HostPlayerPro
   };
 
   return (
-    <div>
+    <section className="panel overflow-hidden">
       <div
         ref={wrapRef}
-        className="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-800 bg-black"
+        className="relative aspect-video w-full bg-black"
+        aria-label={videoTitle ? `Now playing: ${videoTitle}` : 'Karaoke player'}
       >
         {videoId ? (
           <iframe
             key={videoId}
             ref={iframeRef}
-            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1`}
-            title="VideoQue player"
+            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1&playsinline=1`}
+            title={videoTitle ? `VideoQue player: ${videoTitle}` : 'VideoQue player'}
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             allowFullScreen
             className="absolute inset-0 h-full w-full"
           />
         ) : (
-          <p className="absolute inset-0 grid place-items-center text-sm text-slate-400">
-            Nothing playing. Add a song below.
-          </p>
+          <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_20%,rgba(0,85,255,0.22),transparent_65%)] px-6 text-center">
+            <div className="flex max-w-sm flex-col items-center">
+              <Logo size={120} />
+              <p className="mt-3 font-display text-2xl font-semibold">Ready to sing?</p>
+              <p className="mt-1 text-sm text-haze">
+                Search for your favorite karaoke song to get started.
+              </p>
+              {loading ? (
+                <span className="btn-ghost mt-4 opacity-70">Loading your queue...</span>
+              ) : (
+                <button onClick={onFindSong} className="btn-primary mt-4">
+                  <PlayIcon className="h-4 w-4" />
+                  Find a song
+                </button>
+              )}
+            </div>
+          </div>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
+
+      <div className="flex flex-wrap items-center gap-2 border-t border-line/70 bg-panel px-3 py-2.5">
         <button
           onClick={toggleFullscreen}
           disabled={!videoId}
-          className="rounded-full border border-slate-700 px-4 py-2 text-sm font-semibold disabled:opacity-40"
+          className="btn-ghost min-h-[40px] px-3 text-xs"
         >
+          <ExpandIcon className="h-4 w-4" />
           {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
         </button>
         {onPopOut ? (
-          <button
-            onClick={onPopOut}
-            className="rounded-full border border-brand-400/60 px-4 py-2 text-sm font-semibold text-brand-200"
-          >
-            Pop out player
+          <button onClick={onPopOut} className="btn-ghost min-h-[40px] px-3 text-xs">
+            <PopOutIcon className="h-4 w-4" />
+            Pop out
           </button>
         ) : null}
         {videoId ? (
           <>
-            <span className="text-xs text-slate-400">Press play in the video if it does not start.</span>
+            <span className="hidden text-[11px] text-haze sm:inline">
+              Press play in the video if it does not start.
+            </span>
             <a
               href={`https://www.youtube.com/watch?v=${videoId}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-brand-200 underline"
+              className="btn-quiet ml-auto"
             >
               Open on YouTube
             </a>
           </>
         ) : null}
       </div>
-    </div>
+    </section>
   );
 }

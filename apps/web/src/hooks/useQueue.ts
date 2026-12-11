@@ -3,6 +3,7 @@ import type { VideoResult } from '../lib/youtube';
 
 export interface QueuedSong extends VideoResult {
   id: string;
+  requestedBy?: string;
 }
 
 const STORAGE_KEY = 'videoke.queue';
@@ -35,11 +36,14 @@ export function useQueue() {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  const add = (video: VideoResult) => {
+  const add = (video: VideoResult, requestedBy?: string) => {
     if (songs.some((song) => song.videoId === video.videoId)) return false;
     setSongs((prev) => {
       if (prev.some((song) => song.videoId === video.videoId)) return prev;
-      return [...prev, { ...video, id: `${video.videoId}-${Date.now()}` }];
+      return [
+        ...prev,
+        { ...video, id: `${video.videoId}-${Date.now()}`, requestedBy: requestedBy || undefined }
+      ];
     });
     return true;
   };
@@ -56,15 +60,30 @@ export function useQueue() {
       next.splice(toIndex, 0, song);
       return next;
     });
+
+  // Move a song one place up or down. Used by the arrow buttons.
+  const moveBy = (id: string, step: -1 | 1) =>
+    setSongs((prev) => {
+      const from = prev.findIndex((song) => song.id === id);
+      const to = from + step;
+      if (from < 1 || to < 1 || to >= prev.length) return prev;
+      const next = [...prev];
+      const [song] = next.splice(from, 1);
+      next.splice(to, 0, song);
+      return next;
+    });
+
   const next = () => setSongs((prev) => prev.slice(1));
   const clear = () => setSongs([]);
 
   return {
+    songs,
     current: songs[0] ?? null,
     upNext: songs.slice(1),
     add,
     remove,
     moveTo,
+    moveBy,
     next,
     clear
   };

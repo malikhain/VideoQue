@@ -31,7 +31,10 @@ export async function searchVideos(query: string): Promise<VideoResult[]> {
   searchUrl.searchParams.set('part', 'snippet');
   searchUrl.searchParams.set('type', 'video');
   searchUrl.searchParams.set('maxResults', '15');
-  searchUrl.searchParams.set('q', `${query} karaoke`);
+  // Ask for karaoke tracks, but do not say it twice when the guest typed it.
+  const words = query.trim();
+  const text = /karaoke/i.test(words) ? words : `${words} karaoke`;
+  searchUrl.searchParams.set('q', text);
   // Only videos that the owner allows on other websites.
   searchUrl.searchParams.set('videoEmbeddable', 'true');
   searchUrl.searchParams.set('videoSyndicated', 'true');

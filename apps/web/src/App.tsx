@@ -1,12 +1,14 @@
 import PartyPage from './pages/PartyPage';
 import PlayerWindow from './pages/PlayerWindow';
+import RequestPage from './pages/RequestPage';
+import { sessionFromLocation } from './lib/session';
 
 export default function App() {
-  const isPlayerWindow = new URLSearchParams(window.location.search).has('player');
+  const params = new URLSearchParams(window.location.search);
+  const isPlayerWindow = params.has('player');
+  const guestSession = sessionFromLocation();
 
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100">
-      {isPlayerWindow ? <PlayerWindow /> : <PartyPage />}
-    </div>
-  );
+  if (isPlayerWindow) return <PlayerWindow />;
+  if (guestSession) return <RequestPage sessionId={guestSession} />;
+  return <PartyPage />;
 }

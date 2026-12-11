@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useQueue } from '../hooks/useQueue';
 import { useYouTubeEnded } from '../hooks/useYouTubeEnded';
+import Logo from '../components/Logo';
+import { NextIcon } from '../components/icons';
 import { formatDuration } from '../lib/youtube';
 
 export default function PlayerWindow() {
@@ -28,18 +30,18 @@ export default function PlayerWindow() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100">
-      <div className="flex items-center gap-3 px-4 py-2 text-sm">
-        <span className="min-w-0 flex-1 truncate">
+    <div className="flex min-h-screen flex-col bg-black text-ice">
+      <div className="flex items-center gap-3 border-b border-line/60 px-3 py-2">
+        <Logo size={28} />
+        <span className="min-w-0 flex-1 truncate text-sm">
           {current ? current.title : 'Nothing playing'}
-          {current ? <span className="ml-2 text-slate-400">{formatDuration(current.durationSec)}</span> : null}
+          {current ? (
+            <span className="ml-2 text-xs text-haze">{formatDuration(current.durationSec)}</span>
+          ) : null}
         </span>
-        <span className="text-xs text-slate-400">{upNext.length} up next</span>
-        <button
-          onClick={next}
-          disabled={!current}
-          className="rounded-full border border-rose-500/40 px-4 py-1 text-xs font-semibold text-rose-200 disabled:opacity-40"
-        >
+        <span className="hidden text-xs text-haze sm:inline">{upNext.length} up next</span>
+        <button onClick={next} disabled={!current} className="btn-gold min-h-[36px] px-3 text-xs">
+          <NextIcon className="h-3.5 w-3.5" />
           Next song
         </button>
       </div>
@@ -48,14 +50,14 @@ export default function PlayerWindow() {
           <iframe
             key={current.videoId}
             ref={iframeRef}
-            src={`https://www.youtube.com/embed/${current.videoId}?autoplay=1&rel=0&enablejsapi=1`}
-            title="VideoQue player"
+            src={`https://www.youtube.com/embed/${current.videoId}?autoplay=1&rel=0&enablejsapi=1&playsinline=1`}
+            title={current.title ? `VideoQue player: ${current.title}` : 'VideoQue player'}
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             allowFullScreen
             className="absolute inset-0 h-full w-full"
           />
         ) : (
-          <p className="absolute inset-0 grid place-items-center text-sm text-slate-400">
+          <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-haze">
             Add a song in the queue window.
           </p>
         )}
