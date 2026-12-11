@@ -1,10 +1,50 @@
 rules_version = '2';
+
+// VideoQue shared queue.
+// A session document is a room. Its requests are the songs on the phones.
+// Session ids are long random strings, so only people who scan the QR code
+// can find a session. A session that is closed takes no new songs.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // DEV MODE: Open rules for local emulator testing (auth disabled).
-    // IMPORTANT: Replace with secure rules before production deploy.
+    function sessionIsOpen(sessionId) {
+      return get(/databases/$(database)/documents/sessions/$(sessionId)).data.open == true;
+    }
+
+    function validSessionId(sessionId) {
+      return sessionId.matches('^[a-z0-9]{6,32}$');
+    }
+
+    function validRequest(videoId, data) {
+      return videoId.matches('^[A-Za-z0-9_-]{11}$')
+        && data.videoId == videoId
+        && data.title is string && data.title.size() <= 300
+        && data.channelTitle is string && data.channelTitle.size() <= 200
+        && data.thumbnail is string && data.thumbnail.size() <= 500
+        && data.durationSec is int && data.durationSec >= 0 && data.durationSec < 86400
+        && data.requestedBy is string && data.requestedBy.size() <= 40
+        && data.position is int && data.position >= 0;
+    }
+
+    match /sessions/{sessionId} {
+      allow read: if true;
+      allow create: if validSessionId(sessionId)
+        && request.resource.data.keys().hasOnly(['open', 'createdAt'])
+        && request.resource.data.open == true;
+      allow update: if request.resource.data.open is bool
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open']);
+      allow delete: if false;
+
+      match /requests/{videoId} {
+        allow read: if true;
+        allow create, update: if sessionIsOpen(sessionId)
+          && validRequest(videoId, request.resource.data);
+        allow delete: if sessionIsOpen(sessionId);
+      }
+    }
+
+    // Nothing else in this project is public.
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }

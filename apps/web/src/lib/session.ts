@@ -1,12 +1,10 @@
-// The host session is kept in localStorage, so the same QR code and queue
-// service keeps working after a page refresh.
-
-export interface HostSession {
+interface HostSession {
   id: string;
-  hostKey: string;
 }
 
 const SESSION_KEY = 'videoke.session';
+
+export type { HostSession };
 
 export function randomToken(length = 14) {
   const bytes = new Uint8Array(length);
@@ -19,15 +17,15 @@ export function readSession(): HostSession | null {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as HostSession;
-    if (!parsed?.id || !parsed?.hostKey) return null;
-    return parsed;
+    if (!parsed?.id) return null;
+    return { id: parsed.id };
   } catch {
     return null;
   }
 }
 
 export function saveSession(session: HostSession) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ id: session.id }));
 }
 
 export function clearSession() {

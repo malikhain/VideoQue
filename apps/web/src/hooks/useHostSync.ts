@@ -45,7 +45,7 @@ export function useHostSync(songs: QueuedSong[], onRequest: (song: QueuedSong) =
         try {
           const rows = await fetchRequests(current.id);
           rows.forEach((row) => {
-            if (!songsRef.current.some((song) => song.videoId === row.video_id)) {
+            if (!songsRef.current.some((song) => song.videoId === row.videoId)) {
               requestRef.current(rowToSong(row));
             }
           });
@@ -72,16 +72,17 @@ export function useHostSync(songs: QueuedSong[], onRequest: (song: QueuedSong) =
     if (!session) return;
     const stop = subscribeToRequests(
       session.id,
-      (row) => {
-        if (!row) return;
-        const song = rowToSong(row);
-        // The host may have added this song itself; do not add it twice.
-        if (songsRef.current.some((item) => item.videoId === song.videoId)) return;
-        requestRef.current(song);
+      (rows) => {
+        rows.forEach((row) => {
+          const song = rowToSong(row);
+          // The host may have added this song itself; do not add it twice.
+          if (songsRef.current.some((item) => item.videoId === song.videoId)) return;
+          requestRef.current(song);
+        });
       },
       (status) => {
-        if (status === 'SUBSCRIBED') setState('live');
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setState('error');
+        if (status === 'live') setState('live');
+        else setState('error');
       }
     );
     return stop;

@@ -64,11 +64,11 @@ export default function RequestPage({ sessionId }: { sessionId: string }) {
     const timer = window.setInterval(refreshQueue, 15000);
     const stop = subscribeToRequests(
       sessionId,
-      () => {
-        void refreshQueue();
+      (rows) => {
+        setQueue(rows);
       },
       (status) => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') void refreshQueue();
+        if (status === 'error') void refreshQueue();
       }
     );
     return () => {

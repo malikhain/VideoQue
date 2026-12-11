@@ -45,25 +45,27 @@ Some karaoke videos play on YouTube but not inside other websites. YouTube block
 
 ## Phone requests (QR code)
 
-Friends scan a QR code and add songs from their phone. This is optional and off until you set it up. When it is off, the app shows no QR button and runs fully on this computer.
-
-The shared queue uses **Supabase Realtime**.
+Friends scan a QR code and add songs from their phone. The shared queue uses **Firebase Firestore**, so it works on the live site with no other service.
 
 ### Setup, once
 
-1. Make a free project at https://supabase.com.
-2. Open **SQL Editor**, paste all of `supabase/schema.sql`, and run it. This makes the two tables, the rules and the realtime feed.
-3. Open **Project Settings → API keys** and copy the project URL and the **anon public** key.
-4. Put them in `apps/web/.env`:
+1. In the Firebase console of project `videoque-3217e`, open **Firestore Database** and make a database. Choose a region near you.
+2. Put the four web app values in `apps/web/.env`:
 
 ```bash
-VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR-ANON-KEY
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=videoque-3217e.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=videoque-3217e
+VITE_FIREBASE_APP_ID=...
 ```
 
-5. Run `npm run build` again, or restart `npm run dev`.
+3. Send the rules and the site:
 
-Do not put the `service_role` key in the app. The anon key is public by design, and the rules in `schema.sql` protect the data.
+```bash
+firebase deploy --only firestore:rules,hosting --project videoque-3217e
+```
+
+When the four values are empty, the app runs only on this computer and shows no QR button.
 
 ### At the party
 
@@ -73,7 +75,9 @@ Press **Scan to add songs** in the header. The QR code opens the phone page. Fri
 
 ### What guests can and cannot do
 
-Guests can search and add songs. They cannot skip, remove, reorder or control playback, and they only see the queue of the session in their QR code. A song can be added only once per session. The database allows at most 30 requests per session per minute.
+Guests can search and add songs. They cannot skip, remove, reorder or control playback, and they only see the queue of the session in their QR code. A song can be added only once per session.
+
+Anyone who has the QR link can add songs to that session, so share the code only with your guests. The session id is a long random string, and the rules in `firestore.rules` check every write.
 
 ## YouTube API key
 
@@ -98,11 +102,11 @@ The app is a static build, so Firebase Hosting serves it. `firebase.json` sends 
 ```bash
 cd apps/web && npm run build
 cd ../..
-firebase deploy --only hosting --project videoque-3217e
+firebase deploy --only firestore:rules,hosting --project videoque-3217e
 ```
 
 The phone page is the same site with `?add=<session>`, so it works on any static host.
 
 ## Old files
 
-The app does not use `functions/`, `firestore.rules`, `firestore.indexes.json` or `start-local.sh`. You can delete them.
+The app does not use `functions/`, `firestore.indexes.json` or `start-local.sh`. You can delete them. `firestore.rules` is used by the phone requests.

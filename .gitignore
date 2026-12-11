@@ -16,7 +16,3 @@ firepit-log.txt
 .DS_Store
 .firebase/
 
-# Supabase CLI local files
-supabase/.temp
-supabase/.branches
-supabase/snippets
