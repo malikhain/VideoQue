@@ -148,7 +148,7 @@ export default function PartyPage() {
     <div className="min-h-screen pb-10">
       <header className="sticky top-0 z-30 border-b border-line/70 bg-ink/85 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5 sm:px-6">
-          <Logo size={44} className="drop-shadow-[0_0_16px_rgba(0,217,255,0.35)]" />
+          <Logo size={44} />
           <div className="min-w-0">
             <p className="font-display text-lg font-semibold leading-tight tracking-tight">VideoQue</p>
             <p className="hidden text-[10px] uppercase tracking-[0.22em] text-haze sm:block">
@@ -183,7 +183,7 @@ export default function PartyPage() {
         {/* Left: the player and the song that is playing */}
         <div className="flex min-w-0 flex-col gap-4">
           {isPoppedOut ? (
-            <section className="panel grid aspect-video w-full place-items-center bg-black/70 px-6 text-center">
+            <section className="panel panel-blue grid aspect-video w-full place-items-center bg-black/70 px-6 text-center">
               <div>
                 <Logo size={96} className="mx-auto opacity-90" />
                 <p className="mt-3 text-sm text-haze">The video is playing in the popout window.</p>
@@ -203,7 +203,7 @@ export default function PartyPage() {
             />
           )}
 
-          <section className="panel p-4 sm:p-5" aria-live="polite">
+          <section className="panel panel-cyan p-4 sm:p-5" aria-live="polite">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
               {current ? (
                 <>
@@ -256,7 +256,7 @@ export default function PartyPage() {
 
         {/* Right: search and queue */}
         <aside className="flex min-w-0 flex-col gap-4">
-          <section className="panel p-4">
+          <section className="panel panel-cyan p-4">
             <h2 className="panel-heading flex items-center gap-2">
               <SearchIcon className="h-4 w-4 text-cyan" />
               Find a song
@@ -313,7 +313,7 @@ export default function PartyPage() {
                     </div>
                     <button
                       onClick={() => addSong(video)}
-                      className="btn-primary min-h-[36px] shrink-0 px-3 text-xs"
+                      className="btn-outline-cyan min-h-[36px] shrink-0 px-3 text-xs"
                       aria-label={`Add ${video.title} to the queue`}
                     >
                       <PlusIcon className="h-4 w-4" />
@@ -358,7 +358,7 @@ export default function PartyPage() {
             ) : null}
           </section>
 
-          <section className="panel flex min-h-0 flex-col p-4">
+          <section className="panel panel-blue flex min-h-0 flex-col p-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="panel-heading flex items-center gap-2">
                 <MusicIcon className="h-4 w-4 text-gold" />
@@ -375,7 +375,7 @@ export default function PartyPage() {
             </div>
 
             {upNext.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-line py-6 text-center">
+              <div className="mt-4 rounded-xl border border-dashed border-line/80 py-6 text-center">
                 <p className="text-sm font-medium text-ice">No songs waiting</p>
                 <p className="mx-auto mt-1 max-w-[16rem] text-xs text-haze">
                   {canShare
@@ -450,10 +450,25 @@ export default function PartyPage() {
               </ol>
             )}
 
+            {!canShare ? (
+              <div className="mt-3 flex items-start gap-3 rounded-xl border border-line bg-transparent p-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-haze">
+                  <QrIcon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-haze">Phone requests are off</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-haze/80">
+                    Add your Supabase URL and anon key to the app settings to show the QR code.
+                    The steps are in the README.
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
             {canShare ? (
               <button
                 onClick={() => setQrOpen(true)}
-                className="mt-3 flex items-center gap-3 rounded-xl border border-magenta/30 bg-magenta/5 p-3 text-left transition-colors hover:border-magenta/60"
+                className="mt-3 flex items-center gap-3 rounded-xl border border-magenta/45 bg-transparent p-3 text-left transition-colors hover:border-magenta/70"
               >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-magenta/15 text-magenta">
                   <QrIcon className="h-5 w-5" />

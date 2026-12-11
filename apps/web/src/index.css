@@ -6,12 +6,11 @@
 
 :root {
   color-scheme: dark;
-  --vq-ink: #070912;
+  --vq-ink: #080a12;
   --vq-surface: #111827;
-  --vq-raised: #171d35;
   --vq-line: #28334b;
   --vq-text: #f5f8ff;
-  --vq-muted: #94a3b8;
+  --vq-muted: #a1a9ba;
 }
 
 html,
@@ -29,17 +28,14 @@ body {
   overflow-x: hidden;
 }
 
-/* Soft light behind the page, so the dark screen has some depth. */
+/* One faint light at the top. The neon stays on the frames, not the page. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  background:
-    radial-gradient(60rem 34rem at 12% -10%, rgba(0, 85, 255, 0.22), transparent 60%),
-    radial-gradient(48rem 30rem at 92% 0%, rgba(240, 0, 255, 0.12), transparent 62%),
-    radial-gradient(46rem 26rem at 50% 110%, rgba(0, 217, 255, 0.08), transparent 60%);
+  background: radial-gradient(70rem 30rem at 50% -18%, rgba(0, 85, 255, 0.12), transparent 70%);
 }
 
 :focus-visible {
@@ -48,8 +44,22 @@ body::before {
 }
 
 @layer components {
+  /* Dark, clean card. The neon comes from the outline variants below. */
   .panel {
-    @apply rounded-2xl border border-line bg-panel/80 shadow-glow;
+    @apply rounded-2xl border bg-panel;
+    border-color: var(--vq-line);
+  }
+
+  .panel-cyan {
+    border-color: rgba(0, 217, 255, 0.42);
+  }
+
+  .panel-blue {
+    border-color: rgba(0, 85, 255, 0.55);
+  }
+
+  .panel-magenta {
+    border-color: rgba(240, 0, 255, 0.42);
   }
 
   .panel-heading {
@@ -57,20 +67,29 @@ body::before {
   }
 
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold
       transition-colors disabled:cursor-not-allowed disabled:opacity-40;
   }
 
+  /* Only the main action of a panel gets a fill. */
   .btn-primary {
     @apply btn bg-cyan text-ink hover:bg-[#4ee6ff] active:bg-[#00c2e6];
   }
 
+  /* List action: dark button with a cyan outline. */
+  .btn-outline-cyan {
+    @apply btn bg-transparent text-cyan hover:bg-cyan/10;
+    border: 1px solid rgba(0, 217, 255, 0.45);
+  }
+
+  /* Playback action: dark button with a gold outline. */
   .btn-gold {
-    @apply btn bg-gold text-ink hover:bg-[#ffe14d] active:bg-[#e6c000];
+    @apply btn bg-transparent text-gold hover:bg-gold/10;
+    border: 1px solid rgba(255, 214, 0, 0.55);
   }
 
   .btn-ghost {
-    @apply btn border border-line bg-raised/70 text-ice hover:border-cyan/50 hover:text-cyan;
+    @apply btn border border-line bg-transparent text-ice hover:border-cyan/45 hover:text-cyan;
   }
 
   .btn-quiet {
@@ -78,13 +97,18 @@ body::before {
   }
 
   .field {
-    @apply w-full rounded-xl border border-line bg-ink/70 px-4 py-3 text-base text-ice
-      placeholder:text-haze/70 focus:border-cyan/70 focus:outline-none;
+    @apply w-full rounded-xl bg-ink/70 px-4 py-3 text-base text-ice
+      placeholder:text-haze/70 focus:outline-none;
+    border: 1px solid rgba(0, 217, 255, 0.3);
     min-height: 44px;
   }
 
+  .field:focus {
+    border-color: rgba(0, 217, 255, 0.75);
+  }
+
   .tag {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-raised/80 px-3 py-1
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-transparent px-3 py-1
       text-[11px] font-semibold uppercase tracking-[0.16em] text-haze;
   }
 

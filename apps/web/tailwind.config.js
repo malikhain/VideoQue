@@ -8,12 +8,12 @@ export default {
         body: ["'Plus Jakarta Sans'", 'system-ui', 'sans-serif']
       },
       colors: {
-        ink: '#070912',
+        ink: '#080A12',
         panel: '#111827',
         raised: '#171D35',
         line: '#28334B',
         ice: '#F5F8FF',
-        haze: '#94A3B8',
+        haze: '#A1A9BA',
         cyan: '#00D9FF',
         electric: '#0055FF',
         magenta: '#F000FF',
@@ -22,8 +22,7 @@ export default {
         bad: '#FF5268'
       },
       boxShadow: {
-        glow: '0 0 0 1px rgba(40,51,75,0.9), 0 18px 50px -24px rgba(0,85,255,0.55)',
-        cyan: '0 10px 30px -12px rgba(0,217,255,0.55)'
+        glow: '0 12px 32px -24px rgba(0, 0, 0, 0.9)'
       },
       keyframes: {
         rise: {

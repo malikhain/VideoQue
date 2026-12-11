@@ -62,7 +62,7 @@ export default function HostPlayer({
   };
 
   return (
-    <section className="panel overflow-hidden">
+    <section className="panel panel-blue overflow-hidden">
       <div
         ref={wrapRef}
         className="relative aspect-video w-full bg-black"

@@ -157,7 +157,7 @@ export default function RequestPage({ sessionId }: { sessionId: string }) {
 
       <main className="mx-auto max-w-xl px-4 py-5">
         {sessionState !== 'open' ? (
-          <section className="panel mt-6 p-6 text-center">
+          <section className="panel panel-cyan mt-6 p-6 text-center">
             {sessionState === 'checking' ? (
               <p className="text-sm text-haze">Checking the session...</p>
             ) : (
@@ -181,7 +181,7 @@ export default function RequestPage({ sessionId }: { sessionId: string }) {
               Pick a karaoke song. It goes to the host's queue.
             </p>
 
-            <div className="panel mt-4 p-4">
+            <div className="panel panel-cyan mt-4 p-4">
               <label htmlFor="singer" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-haze">
                 <MicIcon className="h-3.5 w-3.5 text-magenta" />
                 Your name (optional)
@@ -260,7 +260,7 @@ export default function RequestPage({ sessionId }: { sessionId: string }) {
                       <button
                         onClick={() => addSong(video)}
                         disabled={addingId === video.videoId}
-                        className="btn-primary mt-2 w-full"
+                        className="btn-outline-cyan mt-2 w-full"
                         aria-label={`Add ${video.title} to the queue`}
                       >
                         <PlusIcon className="h-4 w-4" />
@@ -272,7 +272,7 @@ export default function RequestPage({ sessionId }: { sessionId: string }) {
               ) : null}
             </div>
 
-            <section className="panel mt-4 p-4">
+            <section className="panel panel-blue mt-4 p-4">
               <h2 className="panel-heading flex items-center gap-2">
                 <MusicIcon className="h-4 w-4 text-gold" />
                 Up next

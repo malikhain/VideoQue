@@ -56,7 +56,7 @@ export default function QrDialog({ url, onClose, onNewSession, busy }: QrDialogP
         role="dialog"
         aria-modal="true"
         aria-labelledby="qr-title"
-        className="animate-rise w-full max-w-md rounded-2xl border border-line bg-panel p-5 shadow-glow"
+        className="animate-rise panel panel-magenta w-full max-w-md p-5"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
